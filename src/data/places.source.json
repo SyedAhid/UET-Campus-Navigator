@@ -160,6 +160,7 @@
     "name": "Computer Science Department",
     "aliases": ["CS Department", "CS Dept", "Computer Science Dept"],
     "category": "Department",
-    "pos": [33.760965064313346, 72.82598940121919]
+    "pos": [33.760965064313346, 72.82598940121919],
+    "entry": [33.761014510904076, 72.82667675333133]
   }
 ]

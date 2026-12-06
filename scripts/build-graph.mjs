@@ -1,28 +1,48 @@
-import { readFileSync, writeFileSync ,existsSync } from 'node:fs'
+// Builds src/data/graph.json from the raw OpenStreetMap data.
+//
+// Usage: node scripts/build-graph.mjs [reachMeters] [maxSegmentMeters]
+//
+// Pipeline:
+//   1. Build the full walkable graph from OSM ways.
+//   2. Seed with every node inside the campus polygon.
+//   3. Keep nodes within `reachMeters` (by road distance) of the seeds.
+//   4. Add hand-verified manual edges and pinned places (e.g. gates).
+//   5. Bridge any leftover disconnected pieces through the raw network.
+//   6. Split long edges into short segments so places snap to a nearby node.
+//   7. Write graph.json.
+
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { Graph } from '../src/core/Graph.js'
 import { connectedComponents } from '../src/core/components.js'
 import { dijkstra } from '../src/core/dijkstra.js'
 import { haversine } from '../src/core/haversine.js'
 import { pointInPolygon } from '../src/core/geometry.js'
 
-// istemal: node scripts/build-graph.mjs [reach_m]
-const REACH_M = Number(process.argv[2] ?? 100) // campus ke aas paas ka chhota daira (gate stubs)
-const MAX_BRIDGE_M = 500                       // is se lamba raasta jodna nahi
+const REACH_M = Number(process.argv[2] ?? 100) // small buffer around the campus (gate stubs)
+const MAX_BRIDGE_M = 500 // never bridge a gap longer than this
+const MAX_SEGMENT_M = Number(process.argv[3] ?? 40) // longest allowed edge in the final graph
+const SNAP_TOL_M = 15 // manual edge endpoints must be this close to a raw node
+const PIN_TOL_M = 60 // pinned places must be this close to a raw road node
 
 const WALKABLE = new Set([
-  'residential', 'living_street', 'service',
-  'unclassified', 'path', 'tertiary', 'tertiary_link',
+  'residential',
+  'living_street',
+  'service',
+  'unclassified',
+  'path',
+  'tertiary',
+  'tertiary_link',
 ])
 
 const { elements } = JSON.parse(readFileSync('src/data/campus_raw.json', 'utf8'))
 const ring = JSON.parse(readFileSync('src/data/campus_boundary.json', 'utf8'))
 
 const osmNodes = new Map()
-for (const e of elements) {
-  if (e.type === 'node') osmNodes.set(e.id, e)
+for (const element of elements) {
+  if (element.type === 'node') osmNodes.set(element.id, element)
 }
 
-// 1) Poora raw walkable graph (koi clipping nahi)
+// 1) Full raw walkable graph (no clipping)
 const raw = new Graph()
 for (const way of elements) {
   if (way.type !== 'way' || !WALKABLE.has(way.tags?.highway)) continue
@@ -36,89 +56,90 @@ for (const way of elements) {
   }
 }
 
-// 2) Seeds: jo nodes campus polygon ke andar hain
+// 2) Seeds: nodes inside the campus polygon
 const seeds = []
-raw.nodes.forEach((n, i) => {
-  if (pointInPolygon(n.lat, n.lon, ring)) seeds.push(i)
+raw.nodes.forEach((node, index) => {
+  if (pointInPolygon(node.lat, node.lon, ring)) seeds.push(index)
 })
 
-// 3) Seeds se sadkon ke raaste REACH_M tak
+// 3) Road distance from the seeds, up to REACH_M
 const { dist } = dijkstra(raw, seeds, REACH_M)
 
-// 4) Final graph g: raw ke nodes ka ek hissa
+// 4) Selected graph `g`: a subset of the raw graph
 const g = new Graph()
 const newIndex = new Array(raw.size).fill(-1) // raw index -> g index
-const rawOf = []                              // g index -> raw index
+const rawOf = [] // g index -> raw index
 
-// raw ka node g mein daalo (pehle se ho to wahi index), aur g ke maujooda padosiyon se jodo
-const ensureNode = r => {
-  if (newIndex[r] !== -1) return newIndex[r]
-  const n = raw.nodes[r]
-  const idx = g.addNode(n.osmId, n.lat, n.lon)
-  newIndex[r] = idx
-  rawOf[idx] = r
-  for (const { to, weight } of raw.neighbors(r)) {
-    if (newIndex[to] !== -1) g.addEdge(idx, newIndex[to], weight)
+// Adds a raw node to g (if missing) and connects it to neighbours already in g.
+const ensureNode = rawIndex => {
+  if (newIndex[rawIndex] !== -1) return newIndex[rawIndex]
+  const node = raw.nodes[rawIndex]
+  const index = g.addNode(node.osmId, node.lat, node.lon)
+  newIndex[rawIndex] = index
+  rawOf[index] = rawIndex
+  for (const { to, weight } of raw.neighbors(rawIndex)) {
+    if (newIndex[to] !== -1) g.addEdge(index, newIndex[to], weight)
   }
-  return idx
+  return index
 }
 
-raw.nodes.forEach((_, i) => {
-  if (dist[i] <= REACH_M) ensureNode(i)
+raw.nodes.forEach((_, index) => {
+  if (dist[index] <= REACH_M) ensureNode(index)
 })
-// 4b) Haath se verify kiye hue raaste (manual_edges.json)
-const SNAP_TOL_M = 15
 
 function nearestRaw(lat, lon) {
   let best = -1
-  let bestD = Infinity
-  raw.nodes.forEach((n, i) => {
-    const d = haversine(lat, lon, n.lat, n.lon)
-    if (d < bestD) {
-      bestD = d
-      best = i
+  let bestDistance = Infinity
+  raw.nodes.forEach((node, index) => {
+    const distance = haversine(lat, lon, node.lat, node.lon)
+    if (distance < bestDistance) {
+      bestDistance = distance
+      best = index
     }
   })
-  return { index: best, dist: bestD }
+  return { index: best, dist: bestDistance }
 }
 
+// 4b) Hand-verified roads (manual_edges.json)
 if (existsSync('src/data/manual_edges.json')) {
-  const manual = JSON.parse(readFileSync('src/data/manual_edges.json', 'utf8'))
-  for (const m of manual) {
-    const a = nearestRaw(...m.a)
-    const b = nearestRaw(...m.b)
+  const manualEdges = JSON.parse(readFileSync('src/data/manual_edges.json', 'utf8'))
+  for (const edge of manualEdges) {
+    const a = nearestRaw(...edge.a)
+    const b = nearestRaw(...edge.b)
     if (a.dist > SNAP_TOL_M || b.dist > SNAP_TOL_M) {
-      console.log(`manual edge SKIP (node door hai: ${Math.round(a.dist)} m / ${Math.round(b.dist)} m): ${m.note}`)
+      console.log(
+        `manual edge SKIPPED (node too far: ${Math.round(a.dist)} m / ${Math.round(b.dist)} m): ${edge.note}`
+      )
       continue
     }
     const u = ensureNode(a.index)
     const v = ensureNode(b.index)
-    const na = raw.nodes[a.index]
-    const nb = raw.nodes[b.index]
-    const len = haversine(na.lat, na.lon, nb.lat, nb.lon)
-    g.addEdge(u, v, len)
-    console.log(`manual edge lagi (${Math.round(len)} m): ${m.note}`)
+    const nodeA = raw.nodes[a.index]
+    const nodeB = raw.nodes[b.index]
+    const length = haversine(nodeA.lat, nodeA.lon, nodeB.lat, nodeB.lon)
+    g.addEdge(u, v, length)
+    console.log(`manual edge added (${Math.round(length)} m): ${edge.note}`)
   }
 }
-// 4c) Pinned jagahein (jaise gates): inke qareebi raw node ko graph mein zaroor rakho.
-// Phir neeche ki bridging usay sab se chhote raaste se bare graph se jor degi.
-const PIN_TOL_M = 60
 
+// 4c) Pinned places (e.g. gates): force their nearest raw node into the graph.
+// The bridging step below then joins it to the main graph by the shortest path.
 if (existsSync('src/data/places.source.json')) {
-  const placesSrc = JSON.parse(readFileSync('src/data/places.source.json', 'utf8'))
-  for (const p of placesSrc.filter(x => x.pin)) {
-    const target = p.entry ?? p.pos
-    const { index, dist } = nearestRaw(target[0], target[1])
-    if (dist > PIN_TOL_M) {
-      console.log(`pin SKIP (raw sadak ${Math.round(dist)} m door): ${p.name}`)
+  const placesSource = JSON.parse(readFileSync('src/data/places.source.json', 'utf8'))
+  for (const place of placesSource.filter(item => item.pin)) {
+    const target = place.entry ?? place.pos
+    const { index, dist: distance } = nearestRaw(target[0], target[1])
+    if (distance > PIN_TOL_M) {
+      console.log(`pin SKIPPED (nearest raw road is ${Math.round(distance)} m away): ${place.name}`)
       continue
     }
     ensureNode(index)
-    console.log(`pin: ${p.name} (sadak ${Math.round(dist)} m door)`)
+    console.log(`pin: ${place.name} (road ${Math.round(distance)} m away)`)
   }
 }
-// 5) Bache hue toote components ko raw network ke sab se chhote raaste se jodo
-const failed = new Set() // jin g-nodes ke component ka raasta nahi mila
+
+// 5) Bridge leftover components to the main one through the raw network
+const failed = new Set() // g nodes whose component could not be bridged
 while (true) {
   const { comp, count } = connectedComponents(g)
   if (count === 1) break
@@ -127,71 +148,105 @@ while (true) {
   comp.forEach(c => sizes[c]++)
   const main = sizes.indexOf(Math.max(...sizes))
 
-  // koi aisa non-main component jis par abhi koshish nahi hui
-  const startNode = comp.findIndex((c, i) => c !== main && !failed.has(i))
+  // A non-main component that has not been tried yet
+  const startNode = comp.findIndex((c, index) => c !== main && !failed.has(index))
   if (startNode === -1) break
   const target = comp[startNode]
 
   const members = []
-  comp.forEach((c, i) => {
-    if (c === target) members.push(i)
+  comp.forEach((c, index) => {
+    if (c === target) members.push(index)
   })
 
-  // is component ke saare nodes se raw network mein Dijkstra
-  const { dist: d2, parent } = dijkstra(raw, members.map(i => rawOf[i]))
+  // Dijkstra over the raw network from every node of this component
+  const { dist: rawDist, parent } = dijkstra(raw, members.map(index => rawOf[index]))
 
-  // bare component ka sab se qareebi node
+  // Closest node of the main component
   let bestRaw = -1
-  let bestDist = Infinity
-  comp.forEach((c, i) => {
-    if (c === main && d2[rawOf[i]] < bestDist) {
-      bestDist = d2[rawOf[i]]
-      bestRaw = rawOf[i]
+  let bestDistance = Infinity
+  comp.forEach((c, index) => {
+    if (c === main && rawDist[rawOf[index]] < bestDistance) {
+      bestDistance = rawDist[rawOf[index]]
+      bestRaw = rawOf[index]
     }
   })
 
-  if (bestRaw === -1 || bestDist > MAX_BRIDGE_M) {
-    members.forEach(i => failed.add(i))
+  if (bestRaw === -1 || bestDistance > MAX_BRIDGE_M) {
+    members.forEach(index => failed.add(index))
     console.log(
-      `component (size ${members.length}) nahi juda: ` +
-        (bestRaw === -1 ? 'raw network mein raasta nahi' : `raasta ${Math.round(bestDist)} m, hadd se lamba`)
+      `component (size ${members.length}) not joined: ` +
+        (bestRaw === -1 ? 'no path in the raw network' : `path is ${Math.round(bestDistance)} m, over the limit`)
     )
     continue
   }
 
-  // raasta wapas chalo: bestRaw -> parent -> ... -> chhote component ka koi node
-  let cur = bestRaw
-  while (parent[cur] !== -1) {
-    ensureNode(cur)
-    ensureNode(parent[cur])
-    cur = parent[cur]
+  // Walk back: bestRaw -> parent -> ... -> a node of the small component
+  let current = bestRaw
+  while (parent[current] !== -1) {
+    ensureNode(current)
+    ensureNode(parent[current])
+    current = parent[current]
   }
-  console.log(`component (size ${members.length}) ko ${Math.round(bestDist)} m ke raaste se jora`)
+  console.log(`component (size ${members.length}) joined by a ${Math.round(bestDistance)} m path`)
 }
 
-// 6) Final stats aur file
-const { comp, count } = connectedComponents(g)
+// 6) Split long edges into short segments.
+// Edges are straight lines between OSM nodes, so the inserted nodes lie exactly on the
+// existing roads: route geometry and total distance stay the same, but places can now
+// snap to a node a few metres away instead of a distant corner node.
+function subdivide(source, maxLength) {
+  const out = new Graph()
+  const indexOf = source.nodes.map(node => out.addNode(node.osmId, node.lat, node.lon))
+
+  source.adj.forEach((neighbors, u) => {
+    for (const { to: v, weight } of neighbors) {
+      if (u > v) continue // handle each undirected edge once
+      const parts = Math.max(1, Math.ceil(weight / maxLength))
+      const a = source.nodes[u]
+      const b = source.nodes[v]
+      let previous = indexOf[u]
+      for (let k = 1; k < parts; k++) {
+        const t = k / parts
+        const middle = out.addNode(
+          `${a.osmId}>${b.osmId}#${k}`,
+          a.lat + (b.lat - a.lat) * t,
+          a.lon + (b.lon - a.lon) * t
+        )
+        out.addEdge(previous, middle, weight / parts)
+        previous = middle
+      }
+      out.addEdge(previous, indexOf[v], weight / parts)
+    }
+  })
+  return out
+}
+
+const finalGraph = subdivide(g, MAX_SEGMENT_M)
+
+// 7) Final statistics and output file
+const { comp, count } = connectedComponents(finalGraph)
 const sizes = new Array(count).fill(0)
 for (const c of comp) sizes[c]++
 
 const edges = []
-g.adj.forEach((list, u) => {
-  for (const { to, weight } of list) {
+finalGraph.adj.forEach((neighbors, u) => {
+  for (const { to, weight } of neighbors) {
     if (u < to) edges.push([u, to, Math.round(weight * 10) / 10])
   }
 })
 
-const inside = g.nodes.map(n => pointInPolygon(n.lat, n.lon, ring))
+const inside = finalGraph.nodes.map(node => pointInPolygon(node.lat, node.lon, ring))
 
 writeFileSync(
   'src/data/graph.json',
-  JSON.stringify({ nodes: g.nodes.map(n => [n.lat, n.lon]), edges, comp, inside })
+  JSON.stringify({ nodes: finalGraph.nodes.map(node => [node.lat, node.lon]), edges, comp, inside })
 )
 
 console.log('---')
 console.log('reach (m)             :', REACH_M)
-console.log('nodes                 :', g.size)
-console.log('nodes outside polygon :', inside.filter(x => !x).length)
+console.log('max segment (m)       :', MAX_SEGMENT_M)
+console.log('nodes                 :', finalGraph.size)
+console.log('nodes outside polygon :', inside.filter(value => !value).length)
 console.log('edges                 :', edges.length)
 console.log('components            :', count)
 console.log('component sizes       :', [...sizes].sort((a, b) => b - a).slice(0, 6))

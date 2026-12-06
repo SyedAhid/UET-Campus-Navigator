@@ -9,9 +9,10 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "data:fetch": "node scripts/fetch-osm.mjs",
-"data:graph": "node scripts/build-graph.mjs 100",
-"data:places": "node scripts/build-places.mjs",
-"data:rebuild": "npm run data:graph && npm run data:places"
+    "data:graph": "node scripts/build-graph.mjs 100 50",
+    "data:places": "node scripts/build-places.mjs",
+    "data:rebuild": "npm run data:validate && npm run data:graph && npm run data:places",
+    "data:validate": "node scripts/validate-places.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
