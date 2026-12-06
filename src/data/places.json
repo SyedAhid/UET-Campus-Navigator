@@ -37,9 +37,7 @@
     "name": "Computer Engineering Department",
     "aliases": [
       "Computer Department",
-      "Computer Engg Dept",
-      "Computer Science Department",
-      "Computer Science Engg Dept"
+      "Computer Engg Dept"
     ],
     "category": "Department",
     "pos": [
@@ -308,11 +306,11 @@
       72.82182
     ],
     "entry": [
-      33.769279,
-      72.82176
+      33.76935925324642,
+      72.82195033370023
     ],
     "node": 83,
-    "snap_m": 0,
+    "snap_m": 20,
     "comp": 0
   },
   {
@@ -361,6 +359,22 @@
     ],
     "node": 20,
     "snap_m": 35,
+    "comp": 0
+  },
+  {
+    "id": "computer-science-department",
+    "name": "Computer Science Department",
+    "aliases": [
+      "CS Department",
+      "CS Dept",
+      "Computer Science Dept"
+    ],
+    "category": "Department",
+    "pos": [
+      33.760965064313346, 72.82598940121919
+    ],
+    "node": 22,
+    "snap_m": 44,
     "comp": 0
   }
 ]
