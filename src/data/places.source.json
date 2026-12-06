@@ -1,0 +1,165 @@
+[
+  {
+    "id": "ab-hall-uet-taxila",
+    "name": "AB Hall UET Taxila",
+    "aliases": ["A-Hall", "AB-Hall", "AB Hall"],
+    "category": "hostel",
+    "pos": [33.769639, 72.824606]
+  },
+  {
+    "id": "uet-taxila-gate",
+    "name": "UET Taxila Gate",
+    "aliases": ["Gate 2", "UET Gate"],
+    "category": "Enterance Gate",
+    "pos": [33.769568, 72.819326]
+  },
+  {
+    "id": "computer-engineering-department",
+    "name": "Computer Engineering Department",
+    "aliases": ["Computer Department", "Computer Engg Dept"],
+    "category": "Department",
+    "pos": [33.766375, 72.826771]
+  },
+  {
+    "id": "uet-q-hall",
+    "name": "UET Q Hall",
+    "aliases": ["Q-Hall", "Q Hall", "Q Hall UET Taxila"],
+    "category": "hostel",
+    "pos": [33.768618, 72.824588]
+  },
+  {
+    "id": "mechanical-engineering-department",
+    "name": "Mechanical Engineering Department",
+    "aliases": ["Mechanical Department", "Mechanical Engg Dept"],
+    "category": "Department",
+    "pos": [33.767312, 72.826558]
+  },
+  {
+    "id": "uet-central-library",
+    "name": "UET Central Library",
+    "aliases": ["Central Library", "Library", "UET Library"],
+    "category": "library",
+    "pos": [33.767842, 72.824376]
+  },
+  {
+    "id": "vc-office-admin-block",
+    "name": "VC office & Admin block",
+    "aliases": ["VC Office", "Admin Block", "Admin Building"],
+    "category": "Administration",
+    "pos": [33.766496, 72.824974]
+  },
+  {
+    "id": "civil-engineering-department",
+    "name": "Civil Engineering Department",
+    "aliases": ["Civil Department", "Civil Engg Dept"],
+    "category": "Department",
+    "pos": [33.767086, 72.825123]
+  },
+  {
+    "id": "hbl-uet-taxila",
+    "name": "HBL UET Taxila",
+    "aliases": ["HBL Bank", "HBL Branch", "Bank HBL"],
+    "category": "bank",
+    "pos": [33.767339, 72.822124]
+  },
+  {
+    "id": "jamia-masjid",
+    "name": "Jamia Masjid",
+    "aliases": ["Jamia Mosque", "Masjid", "Mosque"],
+    "category": "place_of_worship",
+    "pos": [33.768470, 72.821780]
+  },
+  {
+    "id": "uet-girls-hostel",
+    "name": "UET Girls Hostel",
+    "aliases": ["Girls Hostel", "Girls Hostel UET Taxila"],
+    "category": "hostel",
+    "pos": [33.760981, 72.827185]
+  },
+  {
+    "id": "uet-taxila-gate-no-1",
+    "name": "UET Taxila Gate No. 1",
+    "aliases": ["Gate No. 1", "UET Gate 1", "Gate 1", "Enterance Gate"],
+    "category": "Enterance Gate",
+    "pin": true,
+    "pos": [33.759568, 72.826751]
+  },
+  {
+    "id": "paradise-cafe",
+    "name": "Paradise Cafe",
+    "aliases": ["PC", "Paradise Cafe UET Taxila"],
+    "category": "cafe",
+    "pos": [33.768738, 72.826044]
+  },
+  {
+    "id": "uet-multipurpose-hall",
+    "name": "UET Multipurpose Hall",
+    "aliases": ["MP-Hall", "Multipurpose Hall", "UET MP Hall"],
+    "category": "fitness_centre",
+    "pos": [33.769636, 72.823006]
+  },
+  {
+    "id": "uet-student-service-center",
+    "name": "UET Student Service Center",
+    "aliases": ["Student Service Center"],
+    "category": "other",
+    "pos": [33.769016, 72.821625]
+  },
+  {
+    "id": "bilal-hall-uet",
+    "name": "Bilal Hall UET",
+    "aliases": ["B-Hall"],
+    "category": "hostel",
+    "pos": [33.770406, 72.824832]
+  },
+  {
+    "id": "ali-hall-uet",
+    "name": "Ali Hall UET",
+    "aliases": ["A-Hall"],
+    "category": "hostel",
+    "pos": [33.768779, 72.823891]
+  },
+  {
+    "id": "iqbal-hall",
+    "name": "Iqbal Hall",
+    "aliases": ["I-Hall"],
+    "category": "hostel",
+    "pos": [33.769960, 72.824810]
+  },
+   {
+    "id": "uet-play-ground",
+    "name": "UET Play ground",
+    "aliases": ["Playground", "Sports Ground"],
+    "category": "playground",
+    "pos": [33.771105, 72.821820],
+    "entry": [33.76935925324642, 72.82195033370023]
+  },
+  {
+    "id": "software-engineering-department",
+    "name": "Software Engineering Department",
+    "aliases": ["se", "software"],
+    "category": "Department",
+    "pos": [33.766226, 72.826481]
+  },
+  {
+    "id": "electrical-engineering-department",
+    "name": "Electrical Engineering Department",
+    "aliases": ["el", "electrical"],
+    "category": "Department",
+    "pos": [33.767598, 72.826288]
+  },
+  {
+    "id": "telecom-engineering-department",
+    "name": "Telecom Engineering Department",
+    "aliases": ["te", "telecom"],
+    "category": "Department",
+    "pos": [33.766019, 72.823086]
+  },
+    {
+    "id": "computer-science-department",
+    "name": "Computer Science Department",
+    "aliases": ["CS Department", "CS Dept", "Computer Science Dept"],
+    "category": "Department",
+    "pos": [33.7661, 72.8253]
+  }
+]

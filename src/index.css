@@ -1,0 +1,556 @@
+/* =========================================================
+   Design tokens
+   ========================================================= */
+:root {
+  --color-primary: #176344;
+  --color-primary-hover: #123d2d;
+  --color-accent: #267451;
+  --color-background: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f6f8fb;
+  --color-text: #172033;
+  --color-muted: #526074;
+  --color-border: #dbe2ea;
+  --color-border-soft: #e5eaf0;
+  --color-tint: #eaf5ee;
+  --color-focus: #1c7ed6;
+
+  --radius-card: 18px;
+  --radius-control: 10px;
+  --control-height: 44px;
+  --shadow-card: 0 8px 30px rgba(23, 32, 51, 0.03);
+}
+
+/* =========================================================
+   Base
+   ========================================================= */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   Header
+   ========================================================= */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 5%;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.uet-logo {
+  display: block;
+  width: auto;
+  height: 44px;
+}
+
+.brand-name,
+.brand-sub {
+  margin: 0;
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.brand-sub {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.nav-label,
+.eyebrow {
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+/* =========================================================
+   Page layout
+   ========================================================= */
+.main-content {
+  width: min(100% - 40px, 1200px);
+  margin: 0 auto;
+}
+
+.welcome {
+  padding: 36px 0 24px;
+}
+
+.welcome h1 {
+  max-width: 720px;
+  margin: 12px 0;
+  font-size: clamp(30px, 4.5vw, 46px);
+  line-height: 1.15;
+  letter-spacing: -1px;
+}
+
+.welcome h1 span {
+  color: var(--color-accent);
+}
+
+.welcome > p {
+  max-width: 600px;
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.7;
+}
+
+/* Controls and map side by side on desktop, stacked on small screens */
+.workspace {
+  display: grid;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .workspace {
+    grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .map-card {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+/* =========================================================
+   Cards
+   ========================================================= */
+.card {
+  padding: 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.card-title {
+  margin: 0 0 14px;
+  font-size: 17px;
+}
+
+.card-subtitle {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.helper-text {
+  margin: 10px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.message {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+
+/* =========================================================
+   Form controls
+   ========================================================= */
+.field-row {
+  display: flex;
+  gap: 10px;
+}
+
+input[type='text'],
+select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.btn {
+  min-height: var(--control-height);
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.btn-secondary {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--color-tint);
+  border-color: var(--color-accent);
+}
+
+.btn-small {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* =========================================================
+   Search suggestions
+   ========================================================= */
+.search-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  max-height: 280px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.suggestions li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--control-height);
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.suggestions li:hover,
+.suggestions li.is-active {
+  background: var(--color-tint);
+}
+
+.suggestions li span {
+  color: var(--color-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.no-results {
+  padding: 12px 14px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* =========================================================
+   Route card
+   ========================================================= */
+.route-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.route-fields .btn {
+  align-self: flex-end;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-height);
+  margin-top: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0 0;
+}
+
+.stats div {
+  padding: 10px 12px;
+  background: var(--color-tint);
+  border-radius: var(--radius-control);
+}
+
+.stats dt {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.stats dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* =========================================================
+   Algorithm visualisation
+   ========================================================= */
+.algo-section {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.compare {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+
+.anim-panel {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-control);
+  font-size: 13px;
+}
+
+.anim-panel p {
+  margin: 8px 0 0;
+}
+
+.anim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.speed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* =========================================================
+   Map
+   ========================================================= */
+.map-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.map-heading .card-title {
+  margin-bottom: 0;
+}
+
+.map-heading .helper-text {
+  margin-top: 4px;
+}
+
+.map-status {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--color-tint);
+  color: var(--color-accent);
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.campus-map {
+  width: 100%;
+  height: clamp(360px, 68vh, 700px);
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 12px;
+}
+
+.campus-map .leaflet-container {
+  z-index: 1;
+}
+
+/* =========================================================
+   Legend
+   ========================================================= */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.swatch {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--swatch-color);
+}
+
+.swatch-line {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--swatch-color);
+}
+
+.swatch-ring {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--swatch-color);
+  border-radius: 50%;
+}
+
+/* =========================================================
+   Footer
+   ========================================================= */
+footer {
+  padding: 12px 0 30px;
+  color: var(--color-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+footer p {
+  margin: 4px 0;
+}
+
+/* =========================================================
+   Small screens
+   ========================================================= */
+@media (max-width: 600px) {
+  .navbar {
+    padding: 14px 20px;
+  }
+
+  .nav-label {
+    display: none;
+  }
+
+  .welcome {
+    padding-top: 28px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .map-heading {
+    flex-direction: column;
+  }
+
+  .campus-map {
+    height: clamp(320px, 55vh, 480px);
+  }
+}
+
+/* =========================================================
+   Reduced motion
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
