@@ -132,7 +132,7 @@
     "aliases": ["Playground", "Sports Ground"],
     "category": "playground",
     "pos": [33.771105, 72.821820],
-    "entry": [33.76935925324642, 72.82195033370023]
+    "entry": [33.769691884977085, 72.82245455852487]
   },
   {
     "id": "software-engineering-department",
@@ -160,6 +160,6 @@
     "name": "Computer Science Department",
     "aliases": ["CS Department", "CS Dept", "Computer Science Dept"],
     "category": "Department",
-    "pos": [33.7661, 72.8253]
+    "pos": [33.760965064313346, 72.82598940121919]
   }
 ]
